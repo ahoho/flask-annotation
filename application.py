@@ -111,35 +111,38 @@ def get_clusters():
 
 @app.route("/api/cluster_rank", methods=["GET"])
 def get_cluster():
-    """Sample a cluster for ranking"""
+    """
+    Sample a cluster for ranking
+
+    Expected data format:
+    {
+        <topic_id>: {
+            "topic_words": List[str], # sorted list, maybe limit to 100
+            "exemplar_docs": List[str], # probable documents for cluster (e.g,., 5? or more, and can limit in the code)
+            "eval_docs": [
+                # stratified sample of documents to evaluate for topic membership, from most probable to least probable
+                {"doc_id": int, "text": str, "prob": float, "assigned_to_k": bool},
+                ...
+            ]
+        },
+        ...
+    }
+    """
     # url format: /api/cluster_rank?num_words=10&num_exemplars=5&num_questions=10&ex_prob_cutoff=0.5
     num_words = int(request.args.get('num_words', 15)) # words in topic
     num_qs = int(request.args.get('num_questions', 10)) # documents to review per cluster
     id = request.args.get('id', None)
     
-    counts = load_counts("_cluster_pair_counts.json")
+    counts = load_counts("_cluster_rank_counts.json")
     
-    data = load_data_from_file("_cluster_pair_data.json")
+    # get the data for this cluster
+    data = load_data_from_file("_cluster_rank_data.json")
     # want to have even sampling, so get cluster with the fewest counts, breaking ties randomly
     if id is None:
         id = min(data.keys(), key=lambda x: counts[x] + random.random())
     
-    increase_count(id, counts, "_cluster_pair_counts.json")
+    increase_count(id, counts, "_cluster_rank_counts.json")
 
-    # get the data for this cluster
-    # data format
-    # {
-    #     <topic_id>: {
-    #         "topic_words": List[str], # sorted list, maybe limit to 100
-    #         "exemplar_docs": List[str], # probable documents for cluster (e.g,., 5? or more, and can limit in the code)
-    #         "eval_docs": [
-    #             # stratified sample of documents to evaluate for topic membership, from most probable to least probable
-    #             {"doc_id": int, "text": str, "prob": float, "assigned_to_k": bool},
-    #             ...
-    #         ]
-    #     },
-    #     ...
-    # }
     cluster_data = data[id]
     prepared_data = {}
     prepared_data["id"] = id
