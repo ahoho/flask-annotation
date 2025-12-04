@@ -11,7 +11,7 @@ application = app = Flask(__name__)
 
 # initialize the S3 client
 s3 = boto3.client('s3')
-BUCKET_NAME = "elasticbeanstalk-us-east-1-218873361869"
+BUCKET_NAME = "elasticbeanstalk-us-east-<ID_HERE>"
 
 
 def load_data_from_file(fpath):
